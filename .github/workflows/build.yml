@@ -75,7 +75,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          SHORT_SHA="${GITHUB_SHA:0:7}"
+          set -eo pipefail
+          SHORT_SHA="$(git ls-remote https://github.com/chris124567/cfsolve.git HEAD | awk '{print substr($1, 1, 7)}')"
+          if [ -z "$SHORT_SHA" ]; then
+            echo "Failed to resolve upstream HEAD SHA" >&2
+            exit 1
+          fi
           if gh release view "$SHORT_SHA" >/dev/null 2>&1; then
             gh release upload "$SHORT_SHA" dist/*.tar.gz --clobber
           else
